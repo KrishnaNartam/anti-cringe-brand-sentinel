@@ -1,0 +1,25 @@
+{
+  "profiles": [
+    {
+      "label": "Founder Demo (Acme SaaS)",
+      "user_id": "founder_001",
+      "workspace_id": "ws_acme_saas",
+      "role": "owner",
+      "token": "demo-founder-acme-2026"
+    },
+    {
+      "label": "Agency Strategist (BlueOrbit)",
+      "user_id": "agency_007",
+      "workspace_id": "ws_blueorbit_agency",
+      "role": "strategist",
+      "token": "demo-agency-blueorbit-2026"
+    },
+    {
+      "label": "Judge Sandbox (Hackathon)",
+      "user_id": "judge_101",
+      "workspace_id": "ws_hackathon_judge",
+      "role": "reviewer",
+      "token": "demo-judge-sandbox-2026"
+    }
+  ]
+}

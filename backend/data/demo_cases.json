@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "id": "linkedin-corporate-overload",
+      "title": "LinkedIn Corporate Overload",
+      "audience": "B2B founders and operators",
+      "caption": "In today's fast-paced digital landscape, we are thrilled to announce a cutting-edge, game-changing solution that unlocks synergy across your entire organization. 🚀✨ #leadership #innovation",
+      "image_asset": "case_linkedin_overdesigned.jpg",
+      "expected": {
+        "cringe_score_min": 65,
+        "required_flag_types": [
+          "buzzword",
+          "fake_authenticity"
+        ],
+        "max_rewrite_sentences": 3
+      }
+    },
+    {
+      "id": "startup-launch-template",
+      "title": "Startup Launch Template Tone",
+      "audience": "Early-stage SaaS teams",
+      "caption": "We are excited to announce our revolutionary platform. It's seamless, robust, and best-in-class for scaling impact. Let us help you disrupt your industry today!",
+      "image_asset": "case_startup_template.jpg",
+      "expected": {
+        "cringe_score_min": 58,
+        "required_flag_types": [
+          "buzzword",
+          "robotic_phrase"
+        ],
+        "max_rewrite_sentences": 3
+      }
+    },
+    {
+      "id": "human-authentic-control",
+      "title": "Authentic Control Post",
+      "audience": "Personal brand creators",
+      "caption": "We spent this week fixing onboarding drop-offs. Here is what changed, what failed, and what finally improved activation. If you run growth, this breakdown will save you test cycles.",
+      "image_asset": "case_authentic_clean.jpg",
+      "expected": {
+        "cringe_score_max": 45,
+        "max_rewrite_sentences": 3
+      }
+    }
+  ]
+}

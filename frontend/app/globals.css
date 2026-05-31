@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200;
+    font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.25);
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.15);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.4);
+}
+
+/* Custom styles for Font Scale classes */
+.font-size-sm {
+  font-size: 13px !important;
+}
+.font-size-sm input, .font-size-sm select, .font-size-sm textarea, .font-size-sm button, .font-size-sm p, .font-size-sm label, .font-size-sm span {
+  font-size: 12px !important;
+}
+.font-size-sm h1, .font-size-sm h2, .font-size-sm h3 {
+  font-size: 16px !important;
+}
+
+.font-size-md {
+  font-size: 14px !important;
+}
+
+.font-size-lg {
+  font-size: 16px !important;
+}
+.font-size-lg input, .font-size-lg select, .font-size-lg textarea, .font-size-lg button, .font-size-lg p, .font-size-lg label, .font-size-lg span {
+  font-size: 15px !important;
+}
+.font-size-lg h1 {
+  font-size: 24px !important;
+}
+.font-size-lg h2 {
+  font-size: 20px !important;
+}
+.font-size-lg h3 {
+  font-size: 18px !important;
+}
