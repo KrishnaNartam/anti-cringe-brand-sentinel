@@ -30,10 +30,21 @@ export function WorkflowControls({
   const activeMode = WORKFLOW_MODES.find((mode) => mode.id === settings.primaryMode);
 
   return (
-    <section className="bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 space-y-5 transition-colors">
+    <details className="group rounded-[18px] border border-black/[0.07] bg-white px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.04] [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f2f1ed] text-sm text-black/50 dark:bg-white/[0.07] dark:text-white/60" aria-hidden="true">⌘</span>
+          <div>
+            <p className="text-[11px] font-black text-[#252a2c] dark:text-white/80">Audit settings</p>
+            <p className="text-[9px] text-black/35 dark:text-white/35">{activeMode?.label} · {settings.intensity}% intensity</p>
+          </div>
+        </div>
+        <span className="text-xs text-black/35 transition-transform group-open:rotate-180 dark:text-white/35" aria-hidden="true">⌄</span>
+      </summary>
+      <div className="mt-4 space-y-5 border-t border-black/[0.06] pt-4 dark:border-white/[0.07]">
       
       {/* Active config header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800/60">
+      <div className="flex items-center justify-between pb-4 border-b border-black/[0.06] dark:border-white/[0.07]">
         <div>
           <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Active Configuration</p>
           <strong className="text-sm font-semibold text-slate-800 dark:text-slate-200 block mt-0.5">
@@ -43,7 +54,7 @@ export function WorkflowControls({
         <button
           type="button"
           onClick={onSavePreset}
-          className="text-xs font-semibold text-indigo-650 dark:text-indigo-400 hover:text-white bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/40 hover:bg-indigo-650 dark:hover:bg-indigo-600 px-3.5 py-1.5 rounded-lg transition-all duration-150 active:scale-95"
+          className="rounded-full border border-[#efb19f] bg-[#fff4ef] px-3.5 py-1.5 text-[10px] font-bold text-[#9a4e3b] transition-colors hover:bg-[#ffe6dc] dark:border-[#e87559]/30 dark:bg-[#e87559]/10 dark:text-[#ffb7a3]"
         >
           Save Preset
         </button>
@@ -61,7 +72,7 @@ export function WorkflowControls({
             onChange={(event) => {
               onChange({ ...settings, useCase: event.target.value });
             }}
-            className="w-full bg-white dark:bg-slate-950 border border-slate-250 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-black/10 bg-[#fafaf8] px-3.5 py-2.5 text-xs text-[#24292b] outline-none transition-all focus:border-[#e87559] focus:ring-4 focus:ring-[#e87559]/10 dark:border-white/10 dark:bg-[#111517] dark:text-white/80"
           >
             {WORKFLOW_USE_CASES.map((useCase) => (
               <option key={useCase} value={useCase} className="bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200">
@@ -81,7 +92,7 @@ export function WorkflowControls({
             onChange={(event) => {
               onChange({ ...settings, toneStyle: event.target.value });
             }}
-            className="w-full bg-white dark:bg-slate-950 border border-slate-250 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-black/10 bg-[#fafaf8] px-3.5 py-2.5 text-xs text-[#24292b] outline-none transition-all focus:border-[#e87559] focus:ring-4 focus:ring-[#e87559]/10 dark:border-white/10 dark:bg-[#111517] dark:text-white/80"
           >
             {WORKFLOW_TONES.map((tone) => (
               <option key={tone} value={tone} className="bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200">
@@ -104,7 +115,7 @@ export function WorkflowControls({
             onChange={(event) => {
               onChange({ ...settings, primaryMode: event.target.value as WorkflowModeId });
             }}
-            className="w-full bg-white dark:bg-slate-950 border border-slate-250 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-black/10 bg-[#fafaf8] px-3.5 py-2.5 text-xs text-[#24292b] outline-none transition-all focus:border-[#e87559] focus:ring-4 focus:ring-[#e87559]/10 dark:border-white/10 dark:bg-[#111517] dark:text-white/80"
           >
             {WORKFLOW_MODES.map((mode) => (
               <option key={mode.id} value={mode.id} className="bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200">
@@ -124,7 +135,7 @@ export function WorkflowControls({
             onChange={(event) => {
               onChange({ ...settings, secondaryMode: event.target.value as WorkflowModeId | "none" });
             }}
-            className="w-full bg-white dark:bg-slate-950 border border-slate-250 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-black/10 bg-[#fafaf8] px-3.5 py-2.5 text-xs text-[#24292b] outline-none transition-all focus:border-[#e87559] focus:ring-4 focus:ring-[#e87559]/10 dark:border-white/10 dark:bg-[#111517] dark:text-white/80"
           >
             <option value="none" className="bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200">No secondary tone</option>
             {WORKFLOW_MODES.map((mode) => (
@@ -140,7 +151,7 @@ export function WorkflowControls({
       <div className="space-y-2 pt-1">
         <div className="flex items-center justify-between text-xs font-semibold text-slate-650 dark:text-slate-400">
           <label htmlFor="toneIntensity">Target Tone Intensity (Strength)</label>
-          <span className="text-indigo-650 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded text-[11px]">
+          <span className="rounded-full bg-[#fff2ec] px-2.5 py-0.5 text-[11px] font-bold text-[#b1533d] dark:bg-[#e87559]/10 dark:text-[#ffad98]">
             {settings.intensity}%
           </span>
         </div>
@@ -154,7 +165,7 @@ export function WorkflowControls({
           onChange={(event) => {
             onChange({ ...settings, intensity: Number(event.target.value) });
           }}
-          className="w-full accent-indigo-600 dark:accent-indigo-400 bg-slate-200 dark:bg-slate-850 h-1.5 rounded-lg appearance-none cursor-pointer"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-black/10 accent-[#e87559] dark:bg-white/10"
         />
       </div>
 
@@ -172,7 +183,7 @@ export function WorkflowControls({
           placeholder="e.g. Speak directly to operators, avoid corporate metaphors, do not use exclamation marks, etc."
           rows={3}
           maxLength={700}
-          className="w-full bg-white dark:bg-slate-950 border border-slate-250 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 resize-none placeholder:text-slate-400 dark:placeholder:text-slate-600"
+          className="w-full resize-none rounded-xl border border-black/10 bg-[#fafaf8] px-3.5 py-2.5 text-xs text-[#24292b] outline-none transition-all focus:border-[#e87559] focus:ring-4 focus:ring-[#e87559]/10 placeholder:text-black/30 dark:border-white/10 dark:bg-[#111517] dark:text-white/80 dark:placeholder:text-white/25"
         />
       </div>
 
@@ -194,7 +205,8 @@ export function WorkflowControls({
           </div>
         </div>
       )}
-    </section>
+      </div>
+    </details>
   );
 }
 

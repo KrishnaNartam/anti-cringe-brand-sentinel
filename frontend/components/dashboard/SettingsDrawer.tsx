@@ -1,4 +1,4 @@
-import { WORKFLOW_MODES, type WorkflowSettings } from "@/lib/workflows";
+import { WORKFLOW_MODES, type WorkflowModeId, type WorkflowSettings } from "@/lib/workflows";
 
 type NotificationPrefs = {
   audioFeedback: boolean;
@@ -49,20 +49,21 @@ export function SettingsDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-50 flex justify-end p-2 sm:p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-[#303638]/25 backdrop-blur-md"
         onClick={onClose}
       />
 
       {/* Drawer Container */}
-      <div className="relative w-full max-w-md h-full bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-900 shadow-2xl flex flex-col justify-between z-10 transition-colors duration-200 text-slate-900 dark:text-slate-100">
+      <div className="sentinel-settings relative z-10 flex h-full w-full max-w-md flex-col justify-between overflow-hidden rounded-[28px] border border-white/70 bg-[#f8f8f6] text-[#202527] shadow-[0_30px_90px_rgba(31,37,39,0.2)] dark:border-white/10 dark:bg-[#121719] dark:text-white/80">
         
         {/* Header */}
-        <div className="p-6 border-b border-slate-200 dark:border-slate-900 flex items-center justify-between">
+        <div className="flex items-center justify-between border-b border-black/[0.06] p-6 dark:border-white/[0.07]">
           <div>
-            <h3 className="text-base font-extrabold">Preferences & Setup</h3>
+            <p className="text-[9px] font-black uppercase tracking-[0.18em] text-[#d66a50]">Workspace</p>
+            <h3 className="mt-1 text-lg font-black tracking-[-0.03em]">Preferences & Setup</h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-450 mt-0.5">
               Personalize Sentinel visual themes and workspace properties.
             </p>
@@ -70,7 +71,8 @@ export function SettingsDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 dark:border-slate-850 hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-500 dark:text-slate-400 transition-colors"
+            aria-label="Close settings"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-black/45 transition-colors hover:bg-[#f1f1ee] dark:border-white/10 dark:bg-white/[0.05] dark:text-white/50 dark:hover:bg-white/10"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -188,7 +190,7 @@ export function SettingsDrawer({
                 onChange={(e) =>
                   onWorkflowSettingsChange({
                     ...workflowSettings,
-                    primaryMode: e.target.value as any
+                    primaryMode: e.target.value as WorkflowModeId
                   })
                 }
                 className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-850 text-slate-800 dark:text-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-indigo-500"
@@ -207,7 +209,7 @@ export function SettingsDrawer({
                 <label className="text-xs font-semibold text-slate-650 dark:text-slate-400" htmlFor="defaultIntensity">
                   Default Tone Intensity
                 </label>
-                <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                <span className="text-[11px] font-bold text-[#c75e46] dark:text-[#ff9d84]">
                   {workflowSettings.intensity}%
                 </span>
               </div>
@@ -343,11 +345,11 @@ export function SettingsDrawer({
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-slate-200 dark:border-slate-900 bg-slate-50 dark:bg-slate-950 flex items-center justify-end gap-3 shrink-0">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-black/[0.06] bg-[#f2f1ed] p-5 dark:border-white/[0.07] dark:bg-white/[0.03]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border border-slate-200 dark:border-slate-850 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl text-xs font-semibold transition-colors"
+            className="rounded-full bg-[#182126] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#29353b]"
           >
             Close Settings
           </button>

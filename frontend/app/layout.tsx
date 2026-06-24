@@ -19,7 +19,7 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  const theme = localStorage.getItem('acs_theme') || 'dark';
+                  const theme = localStorage.getItem('acs_theme') || 'light';
                   if (theme === 'dark') {
                     document.documentElement.classList.add('dark');
                   } else {

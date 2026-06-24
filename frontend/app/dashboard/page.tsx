@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
+import { DemoModeIndicator } from "@/components/DemoModeIndicator";
+import { AnalysisModeSelector, type AnalysisMode } from "@/components/dashboard/AnalysisModeSelector";
 import { ResultsPanel } from "@/components/dashboard/ResultsPanel";
-import { UploadPreview, type CompressionInfo } from "@/components/dashboard/UploadPreview";
+import { UploadPreview, type UploadedImageAsset } from "@/components/dashboard/UploadPreview";
 import {
   WorkflowControls,
   type SavedWorkflowPreset
@@ -17,16 +19,15 @@ import type { AuditResponse, RewriteHistoryItem } from "@/lib/audit";
 import { getGoogleSession, type GoogleSession } from "@/lib/session";
 import {
   DEFAULT_WORKFLOW_SETTINGS,
-  WORKFLOW_PRESETS_STORAGE_KEY,
-  WORKFLOW_STORAGE_KEY,
   getWorkflowMode,
-  isWorkflowModeId,
   type WorkflowSettings
 } from "@/lib/workflows";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const MAX_IMAGE_SIDE = 800;
 const JPEG_QUALITY = 0.7;
+const MAX_IMAGES = 4;
+const MAX_CONTENT_LENGTH = 25000;
 const HISTORY_STORAGE_KEY = "acs_rewrite_history";
 const STARTER_CAPTION =
   "We are excited to announce our revolutionary platform. It's seamless, robust, and best-in-class for scaling impact. Let us help you disrupt your industry today!";
@@ -46,7 +47,7 @@ export default function DashboardPage() {
   const [demoToken, setDemoToken] = useState("");
   
   // Local Settings states
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [fontSize, setFontSize] = useState<"small" | "medium" | "large">("medium");
   const [density, setDensity] = useState<"compact" | "cozy" | "spacious">("cozy");
   const [notificationPrefs, setNotificationPrefs] = useState<NotificationPrefs>({
@@ -60,9 +61,8 @@ export default function DashboardPage() {
   const [authFeedback, setAuthFeedback] = useState("");
   
   // Upload and results states
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [compressionInfo, setCompressionInfo] = useState<CompressionInfo | null>(null);
+  const [analysisMode, setAnalysisMode] = useState<AnalysisMode>("TEXT");
+  const [imageAssets, setImageAssets] = useState<UploadedImageAsset[]>([]);
   const [result, setResult] = useState<AuditResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -72,6 +72,7 @@ export default function DashboardPage() {
   const [workflowSettings, setWorkflowSettings] = useState<WorkflowSettings>(DEFAULT_WORKFLOW_SETTINGS);
   const [workflowPresets, setWorkflowPresets] = useState<SavedWorkflowPreset[]>([]);
   const [rewriteHistory, setRewriteHistory] = useState<RewriteHistoryItem[]>([]);
+  const imageAssetsRef = useRef<UploadedImageAsset[]>([]);
 
   const scoreLabel = useMemo(() => {
     if (!result) return "";
@@ -105,7 +106,7 @@ export default function DashboardPage() {
       setWorkspaceId(account.workspaceId || `ws_${email.split('@')[0]}`);
       setUserId(account.userId || email.split('@')[0]);
       setDemoToken(account.demoToken || "");
-      setTheme(account.theme || "dark");
+      setTheme(account.theme || "light");
       setFontSize(account.fontSize || "medium");
       setDensity(account.density || "cozy");
       
@@ -125,6 +126,7 @@ export default function DashboardPage() {
       // Update HTML theme class
       document.documentElement.classList.toggle("dark", account.theme === "dark");
     } else {
+      document.documentElement.classList.remove("dark");
       // Fallback workspace creation
       const fallbackWorkspace = `ws_${activeSession.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}_55`;
       setWorkspaceId(fallbackWorkspace);
@@ -142,14 +144,16 @@ export default function DashboardPage() {
     setAuthReady(true);
   }, [router]);
 
-  // Clean up URL object on unmount
+  useEffect(() => {
+    imageAssetsRef.current = imageAssets;
+  }, [imageAssets]);
+
+  // Clean up object URLs when leaving the dashboard.
   useEffect(() => {
     return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
+      imageAssetsRef.current.forEach((asset) => URL.revokeObjectURL(asset.previewUrl));
     };
-  }, [previewUrl]);
+  }, []);
 
   // Helper to save current user profile modifications
   const saveAccountProfile = (updates: Record<string, any>) => {
@@ -221,26 +225,78 @@ export default function DashboardPage() {
     saveAccountProfile({ notificationPrefs: prefs });
   };
 
-  // Image Compress flow
-  async function onFileSelected(file: File) {
+  async function buildImageAsset(file: File): Promise<UploadedImageAsset> {
     if (!file.type.startsWith("image/")) {
-      setError("Please upload an image file.");
+      throw new Error("Please upload image files only.");
+    }
+    const compressed = await compressImage(file);
+    return {
+      id: crypto.randomUUID(),
+      file: compressed,
+      previewUrl: URL.createObjectURL(compressed),
+      compressionInfo: { beforeBytes: file.size, afterBytes: compressed.size }
+    };
+  }
+
+  async function addImageFiles(files: File[]) {
+    const selectedFiles = files.filter(Boolean);
+    if (selectedFiles.length === 0) {
       return;
     }
+    if (imageAssets.length + selectedFiles.length > MAX_IMAGES) {
+      setError("Maximum 4 images allowed.");
+      return;
+    }
+
     setError("");
     try {
-      const compressed = await compressImage(file);
-      setImageFile(compressed);
-      setPreviewUrl((currentUrl) => {
-        if (currentUrl) {
-          URL.revokeObjectURL(currentUrl);
-        }
-        return URL.createObjectURL(compressed);
-      });
-      setCompressionInfo({ beforeBytes: file.size, afterBytes: compressed.size });
-    } catch {
-      setError("Image optimization failed.");
+      const nextAssets = await Promise.all(selectedFiles.map(buildImageAsset));
+      setImageAssets((current) => [...current, ...nextAssets]);
+    } catch (assetError) {
+      setError(assetError instanceof Error ? assetError.message : "Image optimization failed.");
     }
+  }
+
+  async function replaceImageAsset(assetId: string, file: File) {
+    setError("");
+    try {
+      const nextAsset = await buildImageAsset(file);
+      setImageAssets((current) =>
+        current.map((asset) => {
+          if (asset.id !== assetId) {
+            return asset;
+          }
+          URL.revokeObjectURL(asset.previewUrl);
+          return nextAsset;
+        })
+      );
+    } catch (assetError) {
+      setError(assetError instanceof Error ? assetError.message : "Image optimization failed.");
+    }
+  }
+
+  function removeImageAsset(assetId: string) {
+    setImageAssets((current) => {
+      const asset = current.find((item) => item.id === assetId);
+      if (asset) {
+        URL.revokeObjectURL(asset.previewUrl);
+      }
+      return current.filter((item) => item.id !== assetId);
+    });
+  }
+
+  function moveImageAsset(assetId: string, direction: "up" | "down") {
+    setImageAssets((current) => {
+      const index = current.findIndex((asset) => asset.id === assetId);
+      const targetIndex = direction === "up" ? index - 1 : index + 1;
+      if (index < 0 || targetIndex < 0 || targetIndex >= current.length) {
+        return current;
+      }
+      const nextAssets = [...current];
+      const [asset] = nextAssets.splice(index, 1);
+      nextAssets.splice(targetIndex, 0, asset);
+      return nextAssets;
+    });
   }
 
   // Load template blueprint function
@@ -266,7 +322,10 @@ export default function DashboardPage() {
       if (response.ok) {
         const blob = await response.blob();
         const file = new File([blob], template.imageAsset, { type: blob.type || "image/jpeg" });
-        await onFileSelected(file);
+        imageAssets.forEach((asset) => URL.revokeObjectURL(asset.previewUrl));
+        const nextAsset = await buildImageAsset(file);
+        setImageAssets([nextAsset]);
+        setAnalysisMode("COMBINED");
       }
       
       // Auto toggle to Console panel and play a subtle success indication
@@ -284,8 +343,23 @@ export default function DashboardPage() {
   // Submit Audit flow
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!caption.trim() || !imageFile) {
-      setError("Caption and image asset are required to perform audit.");
+    const textRequired = analysisMode === "TEXT" || analysisMode === "COMBINED";
+    const imageRequired = analysisMode === "IMAGE" || analysisMode === "COMBINED";
+
+    if (textRequired && !caption.trim()) {
+      setError("Text content is required for this analysis type.");
+      return;
+    }
+    if (caption.length > MAX_CONTENT_LENGTH) {
+      setError("Your content exceeds the maximum supported length. Maximum supported size: 25,000 characters.");
+      return;
+    }
+    if (imageRequired && imageAssets.length === 0) {
+      setError("At least 1 image is required for this analysis type.");
+      return;
+    }
+    if (imageAssets.length > MAX_IMAGES) {
+      setError("Maximum 4 images allowed.");
       return;
     }
 
@@ -295,8 +369,13 @@ export default function DashboardPage() {
     setResult(null);
 
     const formData = new FormData();
-    formData.append("caption", caption.trim());
-    formData.append("image", imageFile);
+    formData.append("caption", textRequired ? caption.trim() : "");
+    formData.append("analysis_mode", analysisMode);
+    if (imageRequired) {
+      imageAssets.forEach((asset) => {
+        formData.append("images", asset.file);
+      });
+    }
     formData.append("workspace_id", workspaceId.trim());
     formData.append("user_id", userId.trim());
     formData.append("workflow_mode", workflowSettings.primaryMode);
@@ -333,9 +412,16 @@ export default function DashboardPage() {
         if (payload && payload.detail) {
           // If FastAPI returns structured field error entries array
           if (Array.isArray(payload.detail)) {
-            errorMessage = payload.detail
-              .map((err: any) => `${err.loc.join(".")}: ${err.msg}`)
-              .join(" | ");
+            const captionLengthError = payload.detail.some(
+              (err: any) => Array.isArray(err.loc) && err.loc.includes("caption") && String(err.msg).includes("at most")
+            );
+            if (captionLengthError) {
+              errorMessage = "Your content exceeds the maximum supported length. Maximum supported size: 25,000 characters.";
+            } else {
+              errorMessage = payload.detail
+                .map((err: any) => `${err.loc.join(".")}: ${err.msg}`)
+                .join(" | ");
+            }
           } else if (typeof payload.detail === "string") {
             errorMessage = payload.detail;
           } else {
@@ -421,10 +507,10 @@ export default function DashboardPage() {
 
   if (!authReady) {
     return (
-      <main className="h-screen w-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-650 dark:text-slate-350 transition-colors">
+      <main className="h-screen w-screen flex items-center justify-center bg-[#dfe3e5] text-[#1b2022]">
         <div className="flex items-center gap-3">
-          <div className="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-indigo-500 animate-spin"></div>
-          <p className="text-xs font-bold tracking-wider uppercase">Loading User Session...</p>
+          <div className="w-5 h-5 rounded-full border-2 border-black/10 border-t-[#ff7b5f] animate-spin"></div>
+          <p className="text-xs font-bold tracking-wider uppercase">Loading workspace...</p>
         </div>
       </main>
     );
@@ -435,13 +521,21 @@ export default function DashboardPage() {
 
   // Map layout spacing densities
   const densitySpacing = {
-    compact: "space-y-4 px-4 py-4 gap-4",
-    cozy: "space-y-6 px-6 py-6 gap-6",
-    spacious: "space-y-8 px-8 py-8 gap-8"
+    compact: "space-y-4 px-5 py-5 gap-4",
+    cozy: "space-y-5 px-6 py-6 xl:px-8 xl:py-7 gap-5",
+    spacious: "space-y-7 px-8 py-8 xl:px-10 gap-7"
   }[density];
+  const textRequired = analysisMode === "TEXT" || analysisMode === "COMBINED";
+  const imageRequired = analysisMode === "IMAGE" || analysisMode === "COMBINED";
+  const isSubmitDisabled =
+    loading ||
+    (textRequired && !caption.trim()) ||
+    (imageRequired && imageAssets.length === 0) ||
+    caption.length > MAX_CONTENT_LENGTH;
 
   return (
-    <div className={`h-screen w-screen overflow-hidden flex bg-white dark:bg-slate-950 transition-colors duration-250 ${fontClass}`}>
+    <div className={`sentinel-stage sentinel-dashboard-stage h-screen w-screen overflow-hidden p-1.5 md:p-2 xl:p-2.5 flex items-center justify-center ${fontClass}`}>
+      <div className="sentinel-workspace h-full w-full overflow-hidden flex rounded-[22px] border border-white/70 bg-[#f8f8f6] shadow-[0_22px_70px_rgba(47,54,56,0.16)]">
       
       {/* 1. Left Navigation Sidebar */}
       <SidebarNav
@@ -453,19 +547,36 @@ export default function DashboardPage() {
       />
 
       {/* 2. Main Content panel */}
-      <main className="flex-1 h-full flex flex-col overflow-hidden min-h-0 bg-slate-50/50 dark:bg-slate-950/20">
+      <main className="flex-1 h-full flex flex-col overflow-hidden min-h-0 bg-[#f8f8f6] dark:bg-[#131719]">
         
         {/* Dynamic header / breadcrumbs bar */}
-        <header className="h-14 border-b border-slate-200 dark:border-slate-900 flex items-center justify-between px-6 bg-white dark:bg-slate-950 shrink-0">
+        <header className="h-14 border-b border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between px-6 bg-[#f8f8f6]/90 dark:bg-[#131719]/90 backdrop-blur-xl shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-450 dark:text-slate-500 font-semibold uppercase tracking-wider">Console</span>
+            <span className="text-[10px] text-black/40 dark:text-white/40 font-bold uppercase tracking-[0.16em]">Workspace</span>
             <span className="text-slate-300 dark:text-slate-800 select-none">/</span>
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {activeTab === "console" ? "Brand QA Engine" : "Growth Templates"}
+            <span className="text-xs font-bold text-[#15191a] dark:text-white">
+              {activeTab === "console" ? "New audit" : "Content templates"}
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 md:gap-4">
+            <div className="flex items-center gap-1.5 md:hidden">
+              <button
+                type="button"
+                onClick={() => setActiveTab(activeTab === "console" ? "templates" : "console")}
+                className="rounded-full border border-black/[0.08] bg-white px-3 py-1.5 text-[9px] font-black text-[#2a3032] dark:border-white/10 dark:bg-white/[0.06] dark:text-white/70"
+              >
+                {activeTab === "console" ? "Templates" : "New audit"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsSettingsOpen(true)}
+                aria-label="Open settings"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] bg-white text-black/50 dark:border-white/10 dark:bg-white/[0.06] dark:text-white/55"
+              >
+                <span aria-hidden="true">⌘</span>
+              </button>
+            </div>
             {/* Status Feedback Toast Indicator */}
             {authFeedback && (
               <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-250 dark:border-emerald-500/20 px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 animate-fade-in shadow-sm">
@@ -474,8 +585,11 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-450">
-              Workspace ID: <span className="text-slate-800 dark:text-slate-250 font-mono">{workspaceId}</span>
+            <DemoModeIndicator className="shrink-0" />
+
+            <div className="hidden md:flex items-center gap-2 text-[10px] font-bold text-black/45 dark:text-white/45">
+              <span className="h-2 w-2 rounded-full bg-[#78bd91] shadow-[0_0_0_4px_rgba(120,189,145,0.14)]" />
+              <span className="text-[#252a2c] dark:text-white/80 font-mono">{workspaceId}</span>
             </div>
           </div>
         </header>
@@ -485,23 +599,27 @@ export default function DashboardPage() {
           
           {/* TAB 1: Console audit workspace split layout */}
           {activeTab === "console" && (
-            <div className="flex-1 flex overflow-hidden min-h-0">
+            <div className="flex-1 flex flex-col xl:flex-row overflow-y-auto xl:overflow-hidden min-h-0">
               
               {/* Left Side: Parameters Form Column (45% Width) */}
-              <section className="w-[45%] h-full flex flex-col overflow-hidden border-r border-slate-200 dark:border-slate-900 bg-white/50 dark:bg-slate-950/40">
+              <section className="w-full xl:w-[62%] min-h-full xl:h-full flex flex-col overflow-visible xl:overflow-hidden border-b xl:border-b-0 xl:border-r border-black/[0.06] dark:border-white/[0.07] bg-[#fbfbf9] dark:bg-[#151a1c]">
                 
                 {/* Scrollable Form Content */}
                 <form onSubmit={onSubmit} className={`flex-1 overflow-y-auto ${densitySpacing}`}>
                   
                   {/* Header info */}
-                  <div>
-                    <h2 className="text-lg font-black bg-gradient-to-r from-slate-900 to-slate-650 dark:from-slate-100 dark:to-slate-350 bg-clip-text text-transparent">
-                      Pre-Publish Verification
+                  <div className="py-3 text-center">
+                    <div className="sentinel-spark mx-auto mb-4" aria-hidden="true"><span /></div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#e87559]">Pre-publish intelligence</p>
+                    <h2 className="mt-2 text-3xl font-black tracking-[-0.04em] text-[#15191a] dark:text-white">
+                      Welcome, {session?.name.split(" ")[0] || "creator"}.
                     </h2>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-450 mt-0.5 leading-relaxed">
-                      Select objective, adjust tone settings, and provide content files to execute brand audit.
+                    <p className="text-xs text-black/45 dark:text-white/45 mt-1.5 leading-relaxed">
+                      What should we make clearer, sharper, and more human today?
                     </p>
                   </div>
+
+                  <AnalysisModeSelector mode={analysisMode} onChange={setAnalysisMode} />
 
                   {/* Tone presets and mode selects */}
                   <WorkflowControls
@@ -512,35 +630,51 @@ export default function DashboardPage() {
                     onLoadPreset={handleWorkflowSettingsChange}
                   />
 
-                  {/* Caption input text area */}
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-slate-650 dark:text-slate-400" htmlFor="caption">
-                      Draft Copy Content
-                    </label>
-                    <textarea
-                      id="caption"
-                      value={caption}
-                      onChange={(event) => setCaption(event.target.value)}
-                      placeholder="Paste your email, social caption, or messaging draft copy here..."
-                      rows={6}
-                      maxLength={2000}
-                      required
-                      className="w-full bg-white dark:bg-slate-950 border border-slate-250 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-xl px-3.5 py-2.5 text-xs outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 resize-none placeholder:text-slate-400 dark:placeholder:text-slate-650"
-                    />
-                  </div>
+                  {textRequired && (
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className="text-xs font-bold text-[#24292b] dark:text-white/75" htmlFor="caption">
+                          Content draft
+                        </label>
+                        <span
+                          className={`text-[10px] font-bold ${
+                            caption.length > MAX_CONTENT_LENGTH
+                              ? "text-rose-600"
+                              : "text-black/35 dark:text-white/35"
+                          }`}
+                        >
+                          {caption.length.toLocaleString()} / 25,000 characters
+                        </span>
+                      </div>
+                      <textarea
+                        id="caption"
+                        value={caption}
+                        onChange={(event) => setCaption(event.target.value)}
+                        placeholder="Paste your email, social caption, article, proposal, or script here..."
+                        rows={8}
+                        maxLength={MAX_CONTENT_LENGTH}
+                        required={textRequired}
+                        className="w-full min-h-[150px] bg-white dark:bg-[#111517] border border-black/10 dark:border-white/10 text-[#202526] dark:text-white/85 rounded-[20px] px-5 py-4 text-sm leading-relaxed outline-none transition-all duration-200 focus:border-[#e87559] focus:ring-4 focus:ring-[#e87559]/10 resize-none placeholder:text-black/30 dark:placeholder:text-white/25 shadow-[0_10px_30px_rgba(28,33,35,0.04)]"
+                      />
+                    </div>
+                  )}
 
-                  {/* Image picker component */}
-                  <UploadPreview
-                    previewUrl={previewUrl}
-                    compressionInfo={compressionInfo}
-                    onFileSelected={(file) => void onFileSelected(file)}
-                    formatBytes={formatBytes}
-                  />
+                  {imageRequired && (
+                    <UploadPreview
+                      assets={imageAssets}
+                      onFilesSelected={(files) => void addImageFiles(files)}
+                      onReplaceAsset={(assetId, file) => void replaceImageAsset(assetId, file)}
+                      onRemoveAsset={removeImageAsset}
+                      onMoveAsset={moveImageAsset}
+                      formatBytes={formatBytes}
+                      maxImages={MAX_IMAGES}
+                    />
+                  )}
 
                 </form>
 
                 {/* Fixed Action Footer containing Audit CTA */}
-                <div className="p-5 border-t border-slate-200 dark:border-slate-900 bg-white/90 dark:bg-slate-950/80 backdrop-blur-md shrink-0 space-y-3">
+                <div className="px-6 py-4 border-t border-black/[0.06] dark:border-white/[0.07] bg-[#fbfbf9]/95 dark:bg-[#151a1c]/95 backdrop-blur-xl shrink-0 space-y-3">
                   {error && (
                     <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 px-3.5 py-2 rounded-xl flex items-center gap-2">
                       <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -556,8 +690,8 @@ export default function DashboardPage() {
                       const form = document.querySelector("form");
                       if (form) form.requestSubmit();
                     }}
-                    disabled={loading || !caption.trim() || !imageFile}
-                    className="w-full h-12 flex items-center justify-center text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-xl transition-all duration-200 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-indigo-500/10 hover:shadow-indigo-500/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                    disabled={isSubmitDisabled}
+                    className="w-full h-12 flex items-center justify-center gap-2 text-xs font-bold text-white bg-[#182126] hover:bg-[#263239] rounded-full transition-all duration-200 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_10px_24px_rgba(24,33,38,0.16)] focus:outline-none focus:ring-4 focus:ring-[#182126]/15"
                   >
                     {loading ? (
                       <div className="flex items-center gap-2">
@@ -565,14 +699,27 @@ export default function DashboardPage() {
                         <span>Executing Cringe Audit...</span>
                       </div>
                     ) : (
-                      "Run Cringe Audit"
+                      <><span>Run brand audit</span><span aria-hidden="true">↗</span></>
                     )}
                   </button>
                 </div>
               </section>
 
               {/* Right Side: Output Preview Column (55% Width) */}
-              <section className="w-[55%] h-full overflow-y-auto bg-slate-50/30 dark:bg-slate-950 p-6">
+              <section className="results-rail w-full xl:w-[38%] min-h-[520px] xl:h-full overflow-y-auto bg-white dark:bg-[#111517] p-4 xl:p-5">
+                <div className="sticky top-0 z-10 bg-white/95 dark:bg-[#111517]/95 backdrop-blur-xl pb-4 mb-1">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/35 dark:text-white/35">Review rail</p>
+                      <h2 className="mt-1 text-lg font-black tracking-[-0.03em] text-[#171b1d] dark:text-white">Audit history</h2>
+                    </div>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1f1ee] dark:bg-white/10 text-black/45 dark:text-white/55" aria-hidden="true">⌁</span>
+                  </div>
+                  <div className="mt-4 flex items-center gap-2 rounded-full border border-black/[0.08] dark:border-white/10 px-3.5 py-2.5 text-xs text-black/35 dark:text-white/35">
+                    <span aria-hidden="true">⌕</span><span>Search audits...</span>
+                  </div>
+                </div>
+                <DemoModeIndicator variant="notice" className="mb-4" />
                 <ResultsPanel
                   result={result}
                   scoreLabel={scoreLabel}
@@ -594,13 +741,15 @@ export default function DashboardPage() {
 
           {/* TAB 2: Growth blueprint templates list */}
           {activeTab === "templates" && (
-            <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 dark:bg-slate-950">
+            <div className="flex-1 overflow-y-auto p-6 xl:p-8 bg-[#fbfbf9] dark:bg-[#151a1c]">
               <SavedTemplates onLoadTemplate={handleLoadTemplate} />
             </div>
           )}
 
         </div>
       </main>
+
+      </div>
 
       {/* 3. Settings slide-out Drawer Panel overlay */}
       <SettingsDrawer

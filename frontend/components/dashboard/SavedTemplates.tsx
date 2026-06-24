@@ -80,9 +80,10 @@ type SavedTemplatesProps = {
 
 export function SavedTemplates({ onLoadTemplate }: SavedTemplatesProps) {
   return (
-    <div className="space-y-6">
+    <div className="sentinel-templates space-y-7">
       <div>
-        <h2 className="text-xl font-bold bg-gradient-to-r from-slate-800 to-slate-650 dark:from-slate-100 dark:to-slate-350 bg-clip-text text-transparent">
+        <p className="text-[9px] font-black uppercase tracking-[0.18em] text-[#d66a50]">Collections</p>
+        <h2 className="mt-1 text-2xl font-black tracking-[-0.04em] text-[#1b2022] dark:text-white">
           SaaS Content Blueprints & Templates
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-450 mt-1 leading-relaxed">
@@ -102,7 +103,7 @@ export function SavedTemplates({ onLoadTemplate }: SavedTemplatesProps) {
           return (
             <article
               key={tpl.id}
-              className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-850 hover:border-indigo-500 dark:hover:border-indigo-500 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-300 group hover:shadow-lg hover:shadow-indigo-500/5"
+              className="group flex flex-col justify-between gap-4 rounded-[22px] border border-black/[0.07] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#e87559]/40 hover:shadow-[0_16px_38px_rgba(35,42,44,0.07)] dark:border-white/[0.08] dark:bg-white/[0.04]"
             >
               <div className="space-y-2">
                 <div className="flex justify-between items-start gap-2">
@@ -113,7 +114,7 @@ export function SavedTemplates({ onLoadTemplate }: SavedTemplatesProps) {
                     Audience: {tpl.targetAudience}
                   </span>
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-850 dark:text-slate-250 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                <h3 className="text-sm font-extrabold text-slate-850 dark:text-slate-250 group-hover:text-[#c65f46] dark:group-hover:text-[#ff9d84] transition-colors">
                   {tpl.title}
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-450 leading-relaxed line-clamp-3">
@@ -124,7 +125,7 @@ export function SavedTemplates({ onLoadTemplate }: SavedTemplatesProps) {
               <button
                 type="button"
                 onClick={() => onLoadTemplate(tpl)}
-                className="w-full h-9 flex items-center justify-center gap-1.5 text-xs font-bold bg-slate-50 dark:bg-slate-900 hover:bg-indigo-600 dark:hover:bg-indigo-600 border border-slate-200 dark:border-slate-850 hover:border-indigo-650 dark:hover:border-indigo-650 hover:text-white rounded-xl transition-all duration-200"
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-[#f2f1ed] text-xs font-bold text-[#2a3032] transition-all duration-200 hover:border-[#182126] hover:bg-[#182126] hover:text-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white/70 dark:hover:bg-white dark:hover:text-[#182126]"
               >
                 Load Blueprint
                 <svg className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

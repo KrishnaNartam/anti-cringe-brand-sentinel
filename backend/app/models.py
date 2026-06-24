@@ -26,7 +26,7 @@ class AuditFlag(BaseModel):
 
 
 class RewriteOutput(BaseModel):
-    caption: str = Field(min_length=8, max_length=900)
+    caption: str = Field(min_length=8, max_length=25000)
     tone: Literal["direct", "warm", "bold", "practical"]
     cta: str = Field(min_length=2, max_length=140)
 
@@ -53,8 +53,8 @@ class ImageOptimizationStats(BaseModel):
     original_bytes: int = Field(ge=0)
     optimized_bytes: int = Field(ge=0)
     reduction_pct: int = Field(ge=0, le=100)
-    width: int = Field(ge=1)
-    height: int = Field(ge=1)
+    width: int = Field(ge=0)
+    height: int = Field(ge=0)
 
 
 class WorkflowPersonalization(BaseModel):
@@ -100,7 +100,7 @@ class DemoCase(BaseModel):
     id: str = Field(min_length=2, max_length=80)
     title: str = Field(min_length=2, max_length=160)
     audience: str = Field(min_length=2, max_length=120)
-    caption: str = Field(min_length=8, max_length=2000)
+    caption: str = Field(min_length=8, max_length=25000)
     image_asset: str = Field(min_length=5, max_length=200)
     expected: dict
 
@@ -117,6 +117,8 @@ class AuditResponse(BaseModel):
     diagnostic: DiagnosticAudit
     rewrite: RewriteOutput
     image_optimization: ImageOptimizationStats
+    image_optimizations: list[ImageOptimizationStats] = Field(default_factory=list, max_length=4)
+    analysis_mode: Literal["TEXT", "IMAGE", "COMBINED"]
     actor: ActorContext
     provider: str
     model: str

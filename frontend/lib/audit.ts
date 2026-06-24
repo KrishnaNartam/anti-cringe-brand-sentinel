@@ -32,6 +32,14 @@ export type AuditResponse = {
     width: number;
     height: number;
   };
+  image_optimizations?: Array<{
+    original_bytes: number;
+    optimized_bytes: number;
+    reduction_pct: number;
+    width: number;
+    height: number;
+  }>;
+  analysis_mode?: "TEXT" | "IMAGE" | "COMBINED";
   actor: {
     workspace_id: string;
     user_id: string;

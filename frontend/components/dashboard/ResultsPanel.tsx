@@ -25,7 +25,7 @@ export function ResultsPanel({
   // 1. Loading State: Shimmering Gradient Pulse Skeleton
   if (loading) {
     return (
-      <section className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-2xl p-6 space-y-6 animate-pulse transition-colors">
+      <section className="space-y-5 p-1 animate-pulse">
         <div className="flex justify-between items-start pb-5 border-b border-slate-200 dark:border-slate-900">
           <div className="space-y-2">
             <div className="h-6 w-48 bg-slate-200 dark:bg-slate-800 rounded-md"></div>
@@ -65,16 +65,16 @@ export function ResultsPanel({
   // 2. Empty State (No result, not loading)
   if (!result) {
     return (
-      <section className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-2xl p-6 flex flex-col items-center justify-center min-h-[500px] text-center space-y-4 transition-colors">
-        <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850 flex items-center justify-center text-slate-450 dark:text-slate-500">
+      <section className="flex min-h-[420px] flex-col items-center justify-center space-y-4 p-1 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-black/[0.06] bg-[#f2f1ed] text-black/35 dark:border-white/[0.07] dark:bg-white/[0.05] dark:text-white/35">
           <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
         <div className="space-y-1">
-          <h3 className="text-slate-800 dark:text-slate-350 font-bold text-sm">Waiting for Analysis</h3>
-          <p className="text-slate-500 dark:text-slate-450 text-xs max-w-sm">
-            Enter your caption draft, upload your image asset, and run the audit to receive full brand quality results.
+          <h3 className="text-sm font-black text-[#252a2c] dark:text-white/75">Your next audit starts here</h3>
+          <p className="max-w-[240px] text-[11px] leading-relaxed text-black/40 dark:text-white/40">
+            Run a review and this rail will hold the score, findings, rewrite, and recent work.
           </p>
         </div>
 
@@ -83,7 +83,7 @@ export function ResultsPanel({
             <h4 className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Rewrite History</h4>
             <div className="space-y-2">
               {history.map((item) => (
-                <article key={item.id} className="bg-slate-50 dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 rounded-xl p-3.5 space-y-1">
+                <article key={item.id} className="space-y-1 rounded-[16px] border border-black/[0.06] bg-[#fafaf8] p-3.5 dark:border-white/[0.07] dark:bg-white/[0.04]">
                   <div className="flex items-center justify-between">
                     <strong className="text-xs text-slate-700 dark:text-slate-400 font-bold">{item.modeLabel}</strong>
                     <span className="text-[9px] text-slate-500 dark:text-slate-650">{new Date(item.createdAt).toLocaleTimeString()}</span>
@@ -108,13 +108,13 @@ export function ResultsPanel({
     : "text-emerald-650 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20";
 
   return (
-    <section className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-2xl p-6 space-y-6 text-slate-800 dark:text-slate-200 transition-colors">
+    <section className="result-detail space-y-5 p-1 text-[#252a2c] dark:text-white/80">
       {/* Result Header */}
       <header className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-5 border-b border-slate-200 dark:border-slate-900">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-black text-slate-850 dark:text-slate-100">
-              Score: <span className="text-indigo-600 dark:text-indigo-400">{result.cringe_score}</span>
+              Score: <span className="text-[#d6654b] dark:text-[#ff9d84]">{result.cringe_score}</span>
               <span className="text-slate-400 dark:text-slate-650 text-base font-normal">/100</span>
             </h2>
             <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded border ${scoreColorClass}`}>
@@ -142,7 +142,7 @@ export function ResultsPanel({
       {/* Personalized details */}
       {result.personalization && (
         <div className="bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 rounded-xl p-4 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#c75e46] dark:text-[#ff9d84] uppercase tracking-wider">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
@@ -185,11 +185,17 @@ export function ResultsPanel({
       )}
 
       {/* Telemetry info */}
-      <p className="text-[10px] text-slate-450 dark:text-slate-500 font-semibold italic">
-        Asset Optimization Details: {result.image_optimization.width}x{result.image_optimization.height} ·{" "}
-        {formatBytes(result.image_optimization.original_bytes)} to {formatBytes(result.image_optimization.optimized_bytes)} ·{" "}
-        {result.image_optimization.reduction_pct}% size reduction
-      </p>
+      {(result.image_optimizations?.length ?? result.image_optimization.original_bytes) ? (
+        <p className="text-[10px] text-slate-450 dark:text-slate-500 font-semibold italic">
+          Asset Optimization Details: {result.image_optimizations?.length ?? 1} image(s) ·{" "}
+          {formatBytes(result.image_optimization.original_bytes)} to {formatBytes(result.image_optimization.optimized_bytes)} ·{" "}
+          {result.image_optimization.reduction_pct}% size reduction
+        </p>
+      ) : (
+        <p className="text-[10px] text-slate-450 dark:text-slate-500 font-semibold italic">
+          Text-only audit completed without uploaded image assets.
+        </p>
+      )}
 
       {/* The Diagnostic Audit */}
       <div className="space-y-3.5">
@@ -199,7 +205,7 @@ export function ResultsPanel({
         {result.diagnostic.highlighted_phrases.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {result.diagnostic.highlighted_phrases.map((phrase) => (
-              <span className="text-[11px] font-bold text-indigo-650 dark:text-indigo-405 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/30 px-2.5 py-1 rounded-lg" key={phrase}>
+              <span className="rounded-full border border-[#efb7a7] bg-[#fff3ed] px-2.5 py-1 text-[11px] font-bold text-[#a64f3b] dark:border-[#e87559]/25 dark:bg-[#e87559]/10 dark:text-[#ffad98]" key={phrase}>
                 &ldquo;{phrase}&rdquo;
               </span>
             ))}
@@ -210,7 +216,7 @@ export function ResultsPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-850 rounded-xl p-4 space-y-2">
             <h4 className="text-xs font-bold text-slate-805 dark:text-slate-300 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-505 dark:bg-indigo-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#e87559]"></span>
               Text Audit
             </h4>
             <ul className="text-xs text-slate-550 dark:text-slate-450 space-y-2 list-disc list-inside leading-relaxed">
@@ -223,7 +229,7 @@ export function ResultsPanel({
 
           <div className="bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-850 rounded-xl p-4 space-y-2">
             <h4 className="text-xs font-bold text-slate-805 dark:text-slate-300 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-505 dark:bg-indigo-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#e87559]"></span>
               Visual Audit
             </h4>
             <ul className="text-xs text-slate-550 dark:text-slate-455 space-y-2 list-disc list-inside leading-relaxed">
@@ -272,7 +278,7 @@ export function ResultsPanel({
           <ul className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 rounded-xl p-4 list-none space-y-2.5">
             {result.analysis.recommendations.map((rec, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <span className="text-indigo-600 dark:text-indigo-400 font-bold select-none">→</span>
+                <span className="select-none font-bold text-[#d6654b]">→</span>
                 <span>{rec}</span>
               </li>
             ))}
@@ -283,7 +289,7 @@ export function ResultsPanel({
       {/* The Raw Refactor */}
       <div className="space-y-3 bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-850 rounded-2xl p-5">
         <h3 className="text-xs font-extrabold text-slate-450 dark:text-slate-400 uppercase tracking-wider">The Raw Refactor</h3>
-        <p className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-xl p-4 whitespace-pre-wrap select-all selection:bg-indigo-500/20">
+        <p className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-xl p-4 whitespace-pre-wrap select-all selection:bg-[#e87559]/20">
           {result.rewrite.caption}
         </p>
 
@@ -298,7 +304,7 @@ export function ResultsPanel({
             <button
               type="button"
               onClick={() => onCopyRewrite(result.rewrite.caption)}
-              className="text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-550 dark:bg-indigo-600 dark:hover:bg-indigo-500 px-4 py-2 rounded-xl transition-all duration-200 active:scale-95 shadow-md shadow-indigo-600/10"
+              className="rounded-full bg-[#182126] px-4 py-2 text-xs font-bold text-white shadow-md shadow-black/10 transition-all duration-200 hover:bg-[#29353b] active:scale-95"
             >
               {copied ? "Copied" : "Copy Refactor"}
             </button>

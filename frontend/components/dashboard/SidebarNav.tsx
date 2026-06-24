@@ -15,110 +15,99 @@ export function SidebarNav({
   session,
   onSignedOut
 }: SidebarNavProps) {
+  const navItemClass = (active: boolean) =>
+    `w-full flex items-center gap-3 rounded-full px-3 py-2.5 text-left text-[11px] font-bold transition-colors ${
+      active
+        ? "bg-white text-[#141819] shadow-[0_6px_18px_rgba(28,34,36,0.06)] dark:bg-white/10 dark:text-white"
+        : "text-black/45 hover:bg-white/60 hover:text-black/75 dark:text-white/45 dark:hover:bg-white/[0.06] dark:hover:text-white/75"
+    }`;
+
   return (
-    <aside className="w-64 h-full bg-slate-900/60 dark:bg-slate-950/80 border-r border-slate-200 dark:border-slate-900 flex flex-col justify-between p-4 shrink-0 transition-colors duration-200">
-      <div className="space-y-6">
-        {/* Brand Header */}
-        <div className="flex items-center gap-3 px-2 py-1.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center shadow-md shadow-indigo-500/10">
-            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
+    <aside className="hidden md:flex w-[210px] xl:w-[226px] h-full bg-[#f0f1ef] dark:bg-[#101416] border-r border-black/[0.06] dark:border-white/[0.07] flex-col justify-between p-4 shrink-0">
+      <div>
+        <div className="flex items-center gap-2.5 px-2 py-2">
+          <div className="grid h-7 w-7 grid-cols-2 gap-[2px] rounded-full bg-[#182126] p-[5px] shadow-sm" aria-hidden="true">
+            <span className="rounded-full bg-white" />
+            <span className="rounded-full bg-[#ff8a6f]" />
+            <span className="rounded-full bg-[#f3d5ca]" />
+            <span className="rounded-full bg-white" />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-200 tracking-tight leading-none">
-              Brand Sentinel
-            </h2>
-            <span className="text-[9px] text-slate-500 dark:text-slate-450 font-bold uppercase tracking-wider">
-              Verification Suite
-            </span>
+            <p className="text-[13px] font-black tracking-[-0.03em] text-[#171b1d] dark:text-white">UNCRINGE</p>
+            <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-black/35 dark:text-white/35">Brand sentinel</p>
           </div>
         </div>
 
-        {/* Navigation Items */}
-        <nav className="space-y-1">
-          <button
-            type="button"
-            onClick={() => onTabChange("console")}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
-              activeTab === "console"
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/10"
-                : "text-slate-650 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-900"
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        <nav aria-label="Main navigation" className="mt-6 space-y-1">
+          <button type="button" onClick={() => onTabChange("console")} className={navItemClass(activeTab === "console")}>
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="m4 10 8-6 8 6v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z" />
             </svg>
-            Audit Console
+            Home
           </button>
-
-          <button
-            type="button"
-            onClick={() => onTabChange("templates")}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
-              activeTab === "templates"
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/10"
-                : "text-slate-650 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-900"
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+          <button type="button" onClick={() => onTabChange("templates")} className={navItemClass(activeTab === "templates")}>
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 4h14v16H5zM8 8h8M8 12h5" />
             </svg>
-            Templates & Drafts
+            Templates
           </button>
-
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-650 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-900 transition-all duration-150"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <button type="button" onClick={() => onTabChange("console")} className={navItemClass(false)}>
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16v12H4zM8 3v3M16 3v3M8 10h8" />
+            </svg>
+            Collections
+          </button>
+          <button type="button" onClick={onOpenSettings} className={navItemClass(false)}>
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.96 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15 1.7 1.7 0 0 0 3.08 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.96a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.96 4.6 1.7 1.7 0 0 0 10 3.08V3h4v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.14.5.53.9 1.04 1H21v4h-.56c-.51.1-.9.5-1.04 1Z" />
             </svg>
             Settings
           </button>
         </nav>
+
+        <div className="mt-8">
+          <div className="flex items-center justify-between px-2">
+            <p className="text-[10px] font-black text-[#222729] dark:text-white/80">AI tools</p>
+            <span className="text-black/35 dark:text-white/35" aria-hidden="true">⌃</span>
+          </div>
+          <div className="mt-2 space-y-1">
+            <button type="button" onClick={() => onTabChange("console")} className={navItemClass(false)}>
+              <span className="text-sm" aria-hidden="true">✦</span> Authenticity audit
+            </button>
+            <button type="button" onClick={() => onTabChange("templates")} className={navItemClass(false)}>
+              <span className="text-sm" aria-hidden="true">⌁</span> Prompt assist
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* User profile card & Sign out */}
-      <div className="border-t border-slate-200 dark:border-slate-900 pt-4 space-y-3">
+      <div className="rounded-[20px] border border-white/70 bg-[#d7dde0] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-white/10 dark:bg-white/[0.07]">
         {session && (
-          <div className="flex items-center gap-3 px-2">
+          <div className="flex items-center gap-2.5">
             {session.picture ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={session.picture}
-                alt={session.name}
-                className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-800 object-cover"
-              />
+              <img src={session.picture} alt={session.name} className="h-8 w-8 rounded-full border-2 border-white object-cover" />
             ) : (
-              <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 border border-slate-350 dark:border-slate-700 flex items-center justify-center text-xs font-bold text-slate-650 dark:text-slate-300 uppercase">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffb49f] text-xs font-black text-[#612f24]">
                 {session.name.charAt(0)}
               </div>
             )}
-            <div className="overflow-hidden">
-              <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 truncate leading-none">
-                {session.name}
-              </p>
-              <p className="text-[9px] text-slate-550 dark:text-slate-450 font-medium truncate mt-0.5">
-                {session.email}
-              </p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[11px] font-black text-[#202527] dark:text-white">{session.name}</p>
+              <p className="truncate text-[9px] text-black/40 dark:text-white/40">{session.email}</p>
             </div>
+            <span className="h-2 w-2 rounded-full border border-white bg-[#71c58c]" title="Online" />
           </div>
         )}
-
         <button
           type="button"
           onClick={() => {
             clearGoogleSession();
             onSignedOut();
           }}
-          className="w-full flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-650 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 bg-slate-200/50 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-850 py-2 rounded-xl transition-all duration-150"
+          className="mt-3 w-full rounded-full border border-white/80 bg-white/55 px-3 py-2 text-[10px] font-black text-[#303638] transition-colors hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white/70 dark:hover:bg-white/10"
         >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
           Sign out
         </button>
       </div>
